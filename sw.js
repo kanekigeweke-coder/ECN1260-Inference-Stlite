@@ -1,0 +1,4 @@
+const CACHE='ecn1260-stlite-v1';
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['./','./index.html','./loader.js','./manifest.json']);await self.skipWaiting();})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith('http'))return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request);if(r.ok||r.type==='opaque'){try{await c.put(e.request,r.clone());}catch(err){console.warn(err);}}return r;}catch(err){const hit=await c.match(e.request);if(hit)return hit;if(e.request.mode==='navigate'){const home=await c.match('./index.html');if(home)return home;}throw err;}})());});
